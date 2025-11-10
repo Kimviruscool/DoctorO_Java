@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="web.model.dao.AdminDao" > <!-- mapper start -->
+
+
+    <!--2. 전체 출력 -->
+    <select id="getMainShop" resultType="web.model.dto.ProductDto">
+        select * from product as p inner join pcategory as pc on p.pcategory_no = pc.pcategory_no;
+    </select>
+
+    <insert id="add" parameterType="web.model.dto.ProductDto">
+        INSERT INTO product (product_name,price,product_image,product_description, pcategory_no)VALUES (#{product_name}, #{price}, #{product_image},#{product_description}, #{pcategory_no});
+    </insert>
+
+    <delete id="del" parameterType="web.model.dto.ProductDto">
+        delete from product where product_no = #{product_no};
+    </delete>
+
+    <!--포인트 관련-->
+
+    <!--출력-->
+    <select id="prtpoint" resultType="web.model.dto.PointDto">
+        select * from pointlog as p inner join users as u on p.uno = u.uno;
+    </select>
+
+    <!--포인트지급-->
+    <insert id="addpoint" parameterType="web.model.dto.PointDto">
+        INSERT INTO pointlog (point_indecrease, free_paid, point_reason, uno) VALUES
+        (#{point_indecrease}, #{free_paid}, #{point_reason}, #{uno})
+    </insert>
+
+    <select id="user">
+        select * from users;
+    </select>
+
+    <!--재고 관련-->
+
+    <!--재고 조회-->
+    <select id="prtproduct" resultType="web.model.dto.InventoryDto">
+        select * from inventory as i inner join product as p on i.product_no = p.product_no;
+    </select>
+
+    <!--재고 등록-->
+    <insert id="prodadd" parameterType="web.model.dto.InventoryDto">
+        INSERT INTO inventory (inventory_indecrease, inventory_reason, product_no) VALUES (#{inventory_indecrease}, #{inventory_reason}, #{product_no});
+    </insert>
+
+    <!--재고별조회-->
+    <select id="prodall" resultType="web.model.dto.InventoryDto">
+        SELECT i.product_no, p.product_name, SUM(i.inventory_indecrease) AS product_count FROM inventory i INNER JOIN product p ON i.product_no = p.product_no GROUP BY i.product_no;
+    </select>
+
+    <!--주문 전체 조회-->
+    <select id="orderall" resultType="web.model.dto.OrdersDto">
+        SELECT * FROM orders AS o INNER JOIN odetails AS od ON o.order_no = od.order_no INNER JOIN product AS p ON od.product_no = p.product_no INNER JOIN users AS u ON o.uno = u.uno;
+    </select>
+
+    <!--배송 조회-->
+    <select id="delivery" resultType="web.model.dto.DeliveryDto">
+        select * from delivery;
+    </select>
+    <!--주문 상태 업데이트-->
+    <update id="change" parameterType="int">
+        UPDATE odetails SET order_status = CASE WHEN order_status = 0 THEN 1 WHEN order_status = 1 THEN 0 END WHERE odetail_no = #{odetail_no};
+    </update>
+
+    <!--상품 등록 삭제-->
+    <delete id="delete" parameterType="int">
+        delete from product where product_no = #{product_no};
+    </delete>
+
+    <!--유저 조회-->
+    <select id="userall" resultType="web.model.dto.UserDto">
+        SELECT u.uno, u.id, u.password, u.name, u.gender, u.phone, u.ubirth, u.distinction ,COUNT(ru.ruoun) AS rno FROM users AS u LEFT JOIN report_user AS ru ON u.uno = ru.ruoun GROUP BY u.uno;
+    </select>
+
+    <!--유저 신고 조회-->
+    <select id="userreport" resultType="web.model.dto.Report_userDto">
+        select * from report_user;
+    </select>
+
+    <!--게시물 신고 조회-->
+    <select id="boardrepot" resultType="web.model.dto.BoardDto">
+        select b.bno, b.btitle, b.bcontent, b.bdate, b.bview, u.name, c.categoryname, count(rb.rbbn) as rno from board as b left join users as u on b.uno = u.uno left join category as c on b.categoryno = c.categoryno left join report_board as rb on rb.rbbn = b.bno group by b.bno, b.btitle, b.bcontent, b.bdate, b.bview, u.name, c.categoryname;
+    </select>
+
+    <!--댓글 신고 조회-->
+    <select id="commentrepot" resultType="web.model.dto.CommentDto">
+        select c.cno, c.ccontent, c.cdate, b.btitle, u.name, count(rc.rccno) as rpno from comment as c inner join board as b on c.bno = b.bno inner join users as u on c.uno = u.uno left join report_comment as rc on c.cno = rc.rccno group by c.cno, c.ccontent, c.cdate, b.btitle, u.name;
+    </select>
+
+</mapper>  <!-- mapper end -->

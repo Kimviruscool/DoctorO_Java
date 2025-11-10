@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="web.model.dao.OrderDao">    <!-- mapper start -->
+
+    <!-- 주문내역 출력 -->
+    <select id="orderPrint" resultType="web.model.dto.OrdersDto" parameterType="int">
+        select *
+        from orders inner join odetails on orders.order_no = odetails.order_no
+        inner join product on product.product_no = odetails.product_no
+        inner join pcategory on product.pcategory_no = pcategory.pcategory_no
+        where uno = #{loginUno}
+        order by odetails.odetail_no desc;
+    </select>
+
+    <!-- 주문 등록 (상품 구매) -->
+        <!-- 자동 생성된 키값 사용여부 -->
+        <!-- 자동 생성된 키값명 -->
+    <insert id="orderAdd" parameterType="web.model.dto.OrdersDto" useGeneratedKeys="true" keyProperty="order_no"  >
+        insert into orders (uno) values (#{uno});
+    </insert>
+
+    <!-- 주문 상세 등록 -->
+    <insert id="orderDetailAdd" parameterType="web.model.dto.OrdersDto">
+        insert into odetails (order_status, product_no, order_no) values (0, #{product_no}, #{order_no});
+    </insert>
+
+    <select id="order_select_five" resultType="web.model.dto.OrdersDto" parameterType="web.model.dto.OrdersDto">
+        select o.order_no, o.order_date, od.order_status, pd.product_name, pd.price
+        from orders o
+        inner join odetails od on o.order_no = od.order_no
+        inner join product pd on od.product_no = pd.product_no
+        where uno = #{uno}
+        order by o.order_no desc
+        limit 10;
+    </select>
+
+
+    <!-- 주문 상세 내역 출력 -->
+    <select id="orderDetailPrint" resultType="web.model.dto.OrdersDto" parameterType="web.model.dto.OrdersDto">
+        select *
+        from orders inner join odetails on orders.order_no = odetails.order_no
+        inner join product on product.product_no = odetails.product_no
+        inner join pcategory on product.pcategory_no = pcategory.pcategory_no
+        inner join delivery on orders.order_no = delivery.order_no
+        where uno = #{uno} and orders.order_no = #{order_no}
+        order by odetails.odetail_no desc;
+    </select>
+
+</mapper>   <!-- mapper end -->
